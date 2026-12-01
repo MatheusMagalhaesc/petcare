@@ -2,9 +2,9 @@
 
 ## Integrantes
 
-* 
-* 
-* 
+* Matheus Magalhães
+* Jean Almeida
+* Victor Otaviano
 
 ## Como rodar
 
@@ -33,14 +33,4 @@ A chave estrangeira `pets.tutor\_id` usa **`ON DELETE RESTRICT`**: um tutor que 
 Justificativa: o histórico de um pet é um dado importante para a clínica e não deve sumir por causa de uma exclusão feita por engano no cadastro do tutor. Para excluir um tutor, é preciso antes transferir os pets para outro tutor (`PUT /pets/{id}`) ou excluí-los (`DELETE /pets/{id}`).
 
 
-
-\## Integrantes
-
-
-
-\- Matheus Magalhães
-
-\- Jean Almeida
-
-\- Victor Otaviano
 
