@@ -1,0 +1,216 @@
+@base = http://localhost/petcare
+@token = {{login.response.body.token}}
+@json = application/json
+
+### Login · 200
+# @name login
+POST {{base}}/login
+Content-Type: {{json}}
+
+{"email": "professor@petcare.com", "senha": "petcare123"}
+
+### Login · 401 credenciais inválidas
+POST {{base}}/login
+Content-Type: {{json}}
+
+{"email": "professor@petcare.com", "senha": "senhaerrada"}
+
+### Login · 422
+POST {{base}}/login
+Content-Type: {{json}}
+
+{}
+
+### Login · 400 corpo que não é JSON
+POST {{base}}/login
+Content-Type: {{json}}
+
+isto não é json
+
+### Listar tutores · 200
+GET {{base}}/tutores
+
+### Buscar tutor · 200
+GET {{base}}/tutores/1
+
+### Buscar tutor · 404
+GET {{base}}/tutores/999
+
+### Pets do tutor · 200
+GET {{base}}/tutores/1/pets
+
+### Pets do tutor · 404
+GET {{base}}/tutores/999/pets
+
+### Criar tutor · 201
+# @name criarTutor
+POST {{base}}/tutores
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "Fernanda Alves", "telefone": "(11) 96789-0123", "email": "fernanda.alves@email.com"}
+
+### Criar tutor · 401 sem token
+POST {{base}}/tutores
+Content-Type: {{json}}
+
+{"nome": "Gabriel Costa", "telefone": "(11) 97890-1234", "email": "gabriel.costa@email.com"}
+
+### Criar tutor · 401 token inválido
+POST {{base}}/tutores
+Authorization: Bearer tokeninvalido
+Content-Type: {{json}}
+
+{"nome": "Gabriel Costa", "telefone": "(11) 97890-1234", "email": "gabriel.costa@email.com"}
+
+### Criar tutor · 409 e-mail repetido
+POST {{base}}/tutores
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "Outra Ana", "telefone": "(11) 90000-0000", "email": "ana.souza@email.com"}
+
+### Criar tutor · 422
+POST {{base}}/tutores
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "A", "telefone": "", "email": "email-invalido"}
+
+### Alterar tutor · 200
+PUT {{base}}/tutores/2
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "Bruno Lima Santos", "telefone": "(11) 92345-0000", "email": "bruno.lima@email.com"}
+
+### Alterar tutor · 401
+PUT {{base}}/tutores/2
+Content-Type: {{json}}
+
+{"nome": "Bruno Lima Santos", "telefone": "(11) 92345-0000", "email": "bruno.lima@email.com"}
+
+### Alterar tutor · 404
+PUT {{base}}/tutores/999
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "Ninguém", "telefone": "(11) 90000-0000", "email": "ninguem@email.com"}
+
+### Alterar tutor · 409 e-mail de outro tutor
+PUT {{base}}/tutores/2
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "Bruno Lima", "telefone": "(11) 92345-6789", "email": "ana.souza@email.com"}
+
+### Alterar tutor · 422
+PUT {{base}}/tutores/2
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "", "telefone": "", "email": "bruno"}
+
+### Excluir tutor · 204 (o tutor criado acima, sem pets)
+DELETE {{base}}/tutores/{{criarTutor.response.body.id}}
+Authorization: Bearer {{token}}
+
+### Excluir tutor · 401
+DELETE {{base}}/tutores/1
+
+### Excluir tutor · 404
+DELETE {{base}}/tutores/999
+Authorization: Bearer {{token}}
+
+### Excluir tutor · 409 tutor com pets
+DELETE {{base}}/tutores/1
+Authorization: Bearer {{token}}
+
+### Listar pets · 200
+GET {{base}}/pets
+
+### Listar pets por espécie · 200
+GET {{base}}/pets?especie=cachorro
+
+### Buscar pet com nome do tutor · 200
+GET {{base}}/pets/1
+
+### Buscar pet · 404
+GET {{base}}/pets/999
+
+### Criar pet · 201
+# @name criarPet
+POST {{base}}/pets
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "Bidu", "especie": "cachorro", "raca": "Beagle", "data_nascimento": "2022-06-10", "peso_kg": 12.5, "tutor_id": 3}
+
+### Criar pet · 401
+POST {{base}}/pets
+Content-Type: {{json}}
+
+{"nome": "Bidu", "especie": "cachorro", "raca": "Beagle", "data_nascimento": "2022-06-10", "peso_kg": 12.5, "tutor_id": 3}
+
+### Criar pet · 422 dados inválidos
+POST {{base}}/pets
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "B", "especie": "dragao", "raca": null, "data_nascimento": "2099-01-01", "peso_kg": 0, "tutor_id": 3}
+
+### Criar pet · 422 tutor inexistente
+POST {{base}}/pets
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "Bidu", "especie": "cachorro", "raca": "Beagle", "data_nascimento": "2022-06-10", "peso_kg": 12.5, "tutor_id": 999}
+
+### Alterar pet · 200
+PUT {{base}}/pets/1
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "Rex", "especie": "cachorro", "raca": "Labrador", "data_nascimento": "2019-03-15", "peso_kg": 32.0, "tutor_id": 1}
+
+### Alterar pet · 401
+PUT {{base}}/pets/1
+Content-Type: {{json}}
+
+{"nome": "Rex", "especie": "cachorro", "raca": "Labrador", "data_nascimento": "2019-03-15", "peso_kg": 32.0, "tutor_id": 1}
+
+### Alterar pet · 404
+PUT {{base}}/pets/999
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "Rex", "especie": "cachorro", "raca": "Labrador", "data_nascimento": "2019-03-15", "peso_kg": 32.0, "tutor_id": 1}
+
+### Alterar pet · 422
+PUT {{base}}/pets/1
+Authorization: Bearer {{token}}
+Content-Type: {{json}}
+
+{"nome": "Rex", "especie": "cachorro", "raca": "Labrador", "data_nascimento": "15/03/2019", "peso_kg": 250, "tutor_id": 1}
+
+### Excluir pet · 204 (o pet criado acima)
+DELETE {{base}}/pets/{{criarPet.response.body.id}}
+Authorization: Bearer {{token}}
+
+### Excluir pet · 401
+DELETE {{base}}/pets/1
+
+### Excluir pet · 404
+DELETE {{base}}/pets/999
+Authorization: Bearer {{token}}
+
+### Logout · 204
+POST {{base}}/logout
+Authorization: Bearer {{token}}
+
+### Logout · 401 o mesmo token depois do logout
+POST {{base}}/logout
+Authorization: Bearer {{token}}
+
+### Qualquer outra rota · 404
+GET {{base}}/rota-que-nao-existe
